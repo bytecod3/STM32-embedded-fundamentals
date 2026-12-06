@@ -1,5 +1,5 @@
 ../Drivers/max31865/max31865.c:14:19:max31865_init	32	static
-../Drivers/max31865/max31865.c:83:6:max31865_read_temperature	24	static
-../Drivers/max31865/max31865.c:99:19:spi_send_byte	24	static
-../Drivers/max31865/max31865.c:104:19:spi_receive_byte	24	static
-../Drivers/max31865/max31865.c:109:19:spi_receive_bytes	24	static
+../Drivers/max31865/max31865.c:83:19:max31865_read_temperature	32	static
+../Drivers/max31865/max31865.c:102:19:spi_send_byte	32	static
+../Drivers/max31865/max31865.c:118:19:spi_receive_byte	32	static
+../Drivers/max31865/max31865.c:134:19:spi_receive_bytes	32	static

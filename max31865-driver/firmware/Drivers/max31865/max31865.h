@@ -60,12 +60,12 @@ typedef MAX31865* MAX31865_t;
 
 ////////////////// function declarations
 HAL_StatusTypeDef max31865_init(MAX31865_t dev, SPI_HandleTypeDef* hspi, GPIO_TypeDef *CS_port,  uint8_t cs_pin, uint8_t mode, uint8_t num_wire);
-void max31865_read_temperature(MAX31865_t dev);
+HAL_StatusTypeDef max31865_read_temperature(MAX31865_t dev);
 
 ////////////////// communication functions
-HAL_StatusTypeDef spi_send_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint8_t* data);
-HAL_StatusTypeDef spi_receive_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t* data);
-HAL_StatusTypeDef spi_receive_bytes(MAX31865* dev, SPI_HandleTypeDef *hspi, uint16_t size,  uint8_t* data);
+HAL_StatusTypeDef spi_send_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint8_t data);
+HAL_StatusTypeDef spi_receive_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint8_t* data);
+HAL_StatusTypeDef spi_receive_bytes(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint16_t size, uint8_t* data);
 
 
 #endif /* MAX31865_MAX31865_H_ */

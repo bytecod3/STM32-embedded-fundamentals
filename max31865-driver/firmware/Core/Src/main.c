@@ -62,7 +62,8 @@ static void MX_USART1_UART_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-MAX31865_t temp_sense_1;
+MAX31865 temp_sensor1;
+MAX31865_t temp_sense_1 = &temp_sensor1;
 
 /* USER CODE END 0 */
 

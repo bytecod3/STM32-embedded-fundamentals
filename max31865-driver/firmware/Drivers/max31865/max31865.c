@@ -72,7 +72,7 @@ HAL_StatusTypeDef max31865_init(MAX31865_t dev,
 		}
 
 		// commit to config register
-		HAL_StatusTypeDef s = spi_send_byte(dev, dev->hspi, CONFIG_REG, &config_val);
+		HAL_StatusTypeDef s = spi_send_byte(dev, dev->hspi, CONFIG_REG, config_val);
 		return s;
 	} else {
 		return HAL_ERROR;
@@ -80,34 +80,71 @@ HAL_StatusTypeDef max31865_init(MAX31865_t dev,
 }
 
 // read and update temperature value
-void max31865_read_temperature(MAX31865_t dev) {
-	uint8_t raw_data[2];
+HAL_StatusTypeDef max31865_read_temperature(MAX31865_t dev) {
+	if (dev == NULL) return HAL_ERROR;
+	uint8_t raw_data[2] = {0};
 	uint16_t data;
 	HAL_StatusTypeDef s;
 
-	HAL_GPIO_WritePin(dev->cs_port, dev->cs_pin, 0);
-	s = spi_receive_bytes(dev, dev->hspi, 2, raw_data);
-	HAL_GPIO_WritePin(dev->cs_port, dev->cs_pin, 1);
+	s = spi_receive_bytes(dev, dev->hspi, RTD_MSB_REG, 2, raw_data);
 
 	if(s == HAL_OK) {
-		data = (raw_data[0] << 8 ) | (raw_data[1]);
+		data =  ((uint16_t) raw_data[0] << 8 ) | (raw_data[1]);
+
+		data = data >> 1;		// remove fault bit
 		dev->r = data;
 	}
+
+	return s;
 }
 
 // send a single byte
-HAL_StatusTypeDef spi_send_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint8_t *data) {
-	return HAL_SPI_Transmit(dev->hspi, data, 8, HAL_SPI_TIMEOUT);
+HAL_StatusTypeDef spi_send_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint8_t data) {
+	HAL_StatusTypeDef status;
+	uint8_t address = reg | 0x80; // bit 7 must be 1 for a write
+	HAL_GPIO_WritePin(dev->cs_port,dev->cs_pin, GPIO_PIN_RESET);		// CS LOW
+	status = HAL_SPI_Transmit(dev->hspi, &address, 1, HAL_SPI_TIMEOUT); // send address to write
+
+	if(status == HAL_OK) {
+		status = HAL_SPI_Transmit(dev->hspi, &data, 1, HAL_SPI_TIMEOUT); // send data
+	}
+
+	HAL_GPIO_WritePin(dev->cs_port,dev->cs_pin, GPIO_PIN_SET);			// CS HIGH
+
+	return status;
 }
 
 // receive a single byte
-HAL_StatusTypeDef spi_receive_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t* data) {
-	return HAL_SPI_Receive(dev->hspi, data, 1, HAL_SPI_TIMEOUT);
+HAL_StatusTypeDef spi_receive_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint8_t* data) {
+	HAL_StatusTypeDef status;
+	uint8_t address = reg & (0x7F);
+
+	HAL_GPIO_WritePin(dev->cs_port,dev->cs_pin, GPIO_PIN_RESET);
+	status = HAL_SPI_Transmit(dev->hspi, &address, 1, HAL_SPI_TIMEOUT);
+
+	if(status == HAL_OK) {
+		status = HAL_SPI_Receive(dev->hspi, data, 1, HAL_SPI_TIMEOUT);
+	}
+
+	HAL_GPIO_WritePin(dev->cs_port,dev->cs_pin, GPIO_PIN_SET);
+	return status;
 }
 
 // receive multiple bytes
-HAL_StatusTypeDef spi_receive_bytes(MAX31865* dev, SPI_HandleTypeDef *hspi, uint16_t size, uint8_t* data) {
-	return HAL_SPI_Receive(dev->hspi, data, size, HAL_SPI_TIMEOUT);
+HAL_StatusTypeDef spi_receive_bytes(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint16_t size, uint8_t* data) {
+	HAL_StatusTypeDef status;
+	uint8_t address = reg & ~(0x7F);
+
+	HAL_GPIO_WritePin(dev->cs_port,dev->cs_pin, GPIO_PIN_RESET);
+	status = HAL_SPI_Transmit(dev->hspi, &address, size, HAL_SPI_TIMEOUT);
+
+	if(status == HAL_OK) {
+		status = HAL_SPI_Receive(dev->hspi, data, size, HAL_SPI_TIMEOUT);
+	}
+
+	HAL_GPIO_WritePin(dev->cs_port,dev->cs_pin, GPIO_PIN_SET);
+	return status;
+
 }
 
 
