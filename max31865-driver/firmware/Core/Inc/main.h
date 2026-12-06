@@ -31,6 +31,7 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "max31865.h"
 
 /* USER CODE END Includes */
 
@@ -57,6 +58,10 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define MAX_CS_Pin GPIO_PIN_4
+#define MAX_CS_GPIO_Port GPIOA
+#define ULED_Pin GPIO_PIN_10
+#define ULED_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
