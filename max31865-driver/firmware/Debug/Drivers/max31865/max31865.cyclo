@@ -1,6 +1,7 @@
-../Drivers/max31865/max31865.c:14:19:max31865_init	7
-../Drivers/max31865/max31865.c:83:19:max31865_read_temperature	3
-../Drivers/max31865/max31865.c:102:19:max31865_check_fault	1
-../Drivers/max31865/max31865.c:110:19:spi_send_byte	2
-../Drivers/max31865/max31865.c:126:19:spi_receive_byte	2
-../Drivers/max31865/max31865.c:142:19:spi_receive_bytes	2
+../Drivers/max31865/max31865.c:65:19:max31865_init	8
+../Drivers/max31865/max31865.c:143:19:max31865_read_temperature	3
+../Drivers/max31865/max31865.c:163:7:linear_interpolation	4
+../Drivers/max31865/max31865.c:183:19:max31865_check_fault	1
+../Drivers/max31865/max31865.c:191:19:spi_send_byte	2
+../Drivers/max31865/max31865.c:207:19:spi_receive_byte	2
+../Drivers/max31865/max31865.c:223:19:spi_receive_bytes	2

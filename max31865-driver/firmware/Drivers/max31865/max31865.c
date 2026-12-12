@@ -6,6 +6,57 @@
  */
 #include "max31865.h"
 
+
+const RTD_Lookup_t pt100_table[] = {
+		{1517, -200.00f},
+		{2394, -175.00f},
+		{3254, -150.00f},
+		{4101, -125.00f},
+		{4936, -100.00f},
+		{5762,  -75.00f},
+		{6579,  -50.00f},
+		{6903,  -40.00f},
+		{7227,  -30.00f},
+		{7550,  -20.00f},
+		{7871,  -10.00f},
+		{8192,    0.00f},
+		{8512,   10.00f},
+		{8830,   20.00f},
+		{9148,   30.00f},
+		{9465,   40.00f},
+		{9781,   50.00f},
+		{10096,  60.00f},
+		{10410,  70.00f},
+		{10723,  80.00f},
+		{11035,  90.00f},
+		{11346, 100.00f},
+		{11657, 110.00f},
+		{11966, 120.00f},
+		{12274, 130.00f},
+		{12582, 140.00f},
+		{12888, 150.00f},
+		{13194, 160.00f},
+		{13498, 170.00f},
+		{13802, 180.00f},
+		{14104, 190.00f},
+		{14406, 200.00f},
+		{15156, 225.00f},
+		{15901, 250.00f},
+		{16639, 275.00f},
+		{17371, 300.00f},
+		{18098, 325.00f},
+		{18818, 350.00f},
+		{19533, 375.00f},
+		{20242, 400.00f},
+		{20945, 425.00f},
+		{21642, 450.00f},
+		{22333, 475.00f},
+		{23018, 500.00f},
+		{23697, 525.00f},
+		{24370, 550.00f}
+};
+
+
 /**
  * @brief initialize the IC
  * @param mode selects oneshot or continuous conversion mode
@@ -30,7 +81,7 @@ HAL_StatusTypeDef max31865_init(MAX31865_t dev,
 			dev->type = SENSOR_PT1000;
 			dev->rref = 4300;
 		} else if( type == 100) {
-			dev->type = SENSOR_PT1000;
+			dev->type = SENSOR_PT100;
 			dev->rref = 430;
 		}
 
@@ -101,14 +152,31 @@ HAL_StatusTypeDef max31865_read_temperature(MAX31865_t dev) {
 		data =  ((uint16_t) raw_data[0] << 8 ) | (raw_data[1]);
 
 		data = data >> 1;		// remove fault bit
-		dev->r = data;
-
-		float r_rtd = data *
-
-
+		dev->raw = data;
+		float tmp = linear_interpolation(data);
+		dev->temp = tmp;
 	}
 
 	return s;
+}
+
+float linear_interpolation(uint16_t val) {
+
+	for (int i = 0; i < PT100_TABLE_SIZE - 1; i++) {
+		if(val >= pt100_table[i].resistance && val <= pt100_table[i + 1].resistance) {
+			float v1 = pt100_table[i].resistance;
+			float v2 = pt100_table[i + 1].resistance;
+
+			float t1 = pt100_table[i].temperature;
+			float t2 = pt100_table[i + 1].temperature;
+
+			return t1 + ((val - v1) / (v2 - v1)) * (t2 - t1);
+		}
+	}
+
+	// out of range
+	return -999.0f;
+
 }
 
 // check fault register

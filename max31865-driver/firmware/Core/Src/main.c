@@ -121,10 +121,9 @@ int main(void)
 //	  HAL_Delay(2000);
 
 	  max31865_read_temperature(temp_sense_1);
-	  debug_printf(&huart1, "raw: %d\r\n", temp_sense_1->r);
-
 	  max31865_check_fault(temp_sense_1, FAULT_STATUS_REG);
-	  debug_printf(&huart1, "Fault: %d\r\n", temp_sense_1->fault);
+
+	  debug_printf(&huart1, "Raw: %d: Fault: %d: Temp: %.2f\r\n", temp_sense_1->raw, temp_sense_1->fault, temp_sense_1->temp);
 	  HAL_Delay(1000);
   }
   /* USER CODE END 3 */

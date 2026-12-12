@@ -38,6 +38,16 @@ extern SPI_HandleTypeDef hspi1;
 #define SENSOR_PT1000 1
 #define SENSOR_PT100 0
 
+// temperature lookup table
+typedef struct {
+	float resistance;
+	float temperature;
+} RTD_Lookup_t;
+
+extern const RTD_Lookup_t pt100_table[];
+
+#define PT100_TABLE_SIZE (sizeof(pt100_table) / sizeof(pt100_table[0]))
+
 enum conversion_mode {
 	ONE_SHOT = 0,
 	CONTINUOUS = 1
@@ -55,16 +65,20 @@ typedef struct{
 	uint8_t cs_pin;
 	uint8_t temp_raw[2];
 	uint8_t fault;
-	uint16_t r;
+	uint8_t type;
+	uint16_t rref;
+	uint16_t raw;
 	float temp;
 } MAX31865;
 
 typedef MAX31865* MAX31865_t;
 
 ////////////////// function declarations
-HAL_StatusTypeDef max31865_init(MAX31865_t dev, SPI_HandleTypeDef* hspi, GPIO_TypeDef *CS_port,  uint8_t cs_pin, uint8_t mode, uint8_t num_wire);
+HAL_StatusTypeDef max31865_init(MAX31865_t dev, SPI_HandleTypeDef* hspi, GPIO_TypeDef *CS_port,  uint8_t cs_pin, uint8_t type, uint8_t mode, uint8_t num_wire);
 HAL_StatusTypeDef max31865_read_temperature(MAX31865_t dev);
 HAL_StatusTypeDef max31865_check_fault(MAX31865_t dev, uint8_t reg);
+
+float linear_interpolation(uint16_t val);
 
 ////////////////// communication functions
 HAL_StatusTypeDef spi_send_byte(MAX31865* dev, SPI_HandleTypeDef *hspi, uint8_t reg, uint8_t data);
