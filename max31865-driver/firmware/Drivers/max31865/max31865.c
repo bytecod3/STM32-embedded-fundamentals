@@ -15,6 +15,7 @@ HAL_StatusTypeDef max31865_init(MAX31865_t dev,
 		SPI_HandleTypeDef* hspi,
 		GPIO_TypeDef *cs_port,
 		uint8_t cs_pin,
+		uint8_t type,
 		uint8_t mode,
 		uint8_t num_wire)
 {
@@ -24,6 +25,14 @@ HAL_StatusTypeDef max31865_init(MAX31865_t dev,
 		dev->cs_port = cs_port;
 		dev->cs_pin = cs_pin;
 		dev->temp = 0.0;
+
+		if(type == 1000) {
+			dev->type = SENSOR_PT1000;
+			dev->rref = 4300;
+		} else if( type == 100) {
+			dev->type = SENSOR_PT1000;
+			dev->rref = 430;
+		}
 
 		uint8_t config_val = 0x00;
 
@@ -93,9 +102,21 @@ HAL_StatusTypeDef max31865_read_temperature(MAX31865_t dev) {
 
 		data = data >> 1;		// remove fault bit
 		dev->r = data;
+
+		float r_rtd = data *
+
+
 	}
 
 	return s;
+}
+
+// check fault register
+HAL_StatusTypeDef max31865_check_fault(MAX31865_t dev, uint8_t reg) {
+	uint8_t fault_status;
+	HAL_StatusTypeDef status = spi_receive_byte(dev, dev->hspi, reg, &fault_status);
+	dev->fault = fault_status;
+	return status;
 }
 
 // send a single byte
@@ -144,7 +165,6 @@ HAL_StatusTypeDef spi_receive_bytes(MAX31865* dev, SPI_HandleTypeDef *hspi, uint
 
 	HAL_GPIO_WritePin(dev->cs_port,dev->cs_pin, GPIO_PIN_SET);
 	return status;
-
 }
 
 

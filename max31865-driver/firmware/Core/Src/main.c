@@ -102,7 +102,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   debug_printf(&huart1, "=======MAX 31865 Driver========\r\n");
 
-  HAL_StatusTypeDef temp1_init_state = max31865_init(temp_sense_1, &hspi1, MAX_CS_GPIO_Port, MAX_CS_Pin, CONTINUOUS, THREE_WIRE);
+  HAL_StatusTypeDef temp1_init_state = max31865_init(temp_sense_1, &hspi1, MAX_CS_GPIO_Port, MAX_CS_Pin, 100, CONTINUOUS, THREE_WIRE);
   debug_printf(&huart1, "Temp1 sensor init status: %d\r\n", temp1_init_state);
 
   /* USER CODE END 2 */
@@ -122,6 +122,9 @@ int main(void)
 
 	  max31865_read_temperature(temp_sense_1);
 	  debug_printf(&huart1, "raw: %d\r\n", temp_sense_1->r);
+
+	  max31865_check_fault(temp_sense_1, FAULT_STATUS_REG);
+	  debug_printf(&huart1, "Fault: %d\r\n", temp_sense_1->fault);
 	  HAL_Delay(1000);
   }
   /* USER CODE END 3 */
